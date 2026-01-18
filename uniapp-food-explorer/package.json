@@ -1,0 +1,18 @@
+{
+  "name": "uniapp-food-explorer",
+  "version": "1.0.0",
+  "description": "食在中国 - Discover China Through Food",
+  "main": "main.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "uniapp",
+    "food",
+    "china",
+    "travel",
+    "restaurant"
+  ],
+  "author": "",
+  "license": "MIT"
+}

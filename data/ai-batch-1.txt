@@ -1,0 +1,49 @@
+我有以下20个美食探店视频需要分析，请帮我提取每个视频的餐厅信息：
+
+1. [BV1EUqdBmEeH] 马云都特意来打卡街边摊，究竟有多神？！
+   博主: 大祥哥来了
+   链接: https://www.bilibili.com/video/BV1EUqdBmEeH
+
+2. [BV1oimRBAENU] 探秘泰国夜市奇葩美食！剧毒大蜈蚣炸熟了都蛰嘴！
+   博主: 大祥哥来了
+   链接: https://www.bilibili.com/video/BV1oimRBAENU
+
+3. [BV1RY2cBkERy] 世界上只有两种烧烤，东北烧烤和其他烧烤！
+   博主: 大祥哥来了
+   链接: https://www.bilibili.com/video/BV1RY2cBkERy
+
+4. [BV142yrBME39] 这都啥玩意啊？260元年费会员才有资格进的山姆零食大测评！！
+   博主: 大祥哥来了
+   链接: https://www.bilibili.com/video/BV142yrBME39
+
+5. [BV1pzW2z1EDS] 大闸蟹最好的季节，从哪买靠谱？全网最真实客观无广测评来了！
+   博主: 大祥哥来了
+   链接: https://www.bilibili.com/video/BV1pzW2z1EDS
+
+
+... 还有 15 个视频
+
+
+对于每个视频，请提取：
+- 餐厅名称
+- 位置（城市、地址）
+- 人均价格
+- 菜系类型
+- 特色菜品
+- 简要总结
+
+请按照以下JSON格式返回：
+[
+  {
+    "bvid": "视频BV号",
+    "restaurant": {
+      "name": "餐厅名称",
+      "city": "城市",
+      "address": "地址",
+      "pricePerPerson": 价格,
+      "cuisine": "菜系",
+      "highlights": ["特色1", "特色2"],
+      "summary": "总结"
+    }
+  }
+]

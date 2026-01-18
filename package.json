@@ -1,0 +1,23 @@
+{
+  "name": "food-crawler",
+  "version": "1.0.0",
+  "description": "美食探店视频爬虫 - 爬取B站美食博主视频并提取餐厅信息",
+  "main": "src/index.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/index.js",
+    "auto": "node src/auto-crawler.js",
+    "discover": "node src/discover-exploration-bloggers.js",
+    "sync": "node src/sync-enhanced.js",
+    "sync:all": "node src/sync-enhanced.js --videos 50",
+    "extract": "node src/extract-restaurants.js"
+  },
+  "keywords": ["bilibili", "food", "crawler", "restaurant"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "axios": "^1.6.0",
+    "cheerio": "^1.0.0-rc.12",
+    "readline": "^1.3.0"
+  }
+}

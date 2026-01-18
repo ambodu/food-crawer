@@ -1,0 +1,17 @@
+{
+  "name": "food-explorer-api",
+  "version": "1.0.0",
+  "description": "美食探店API服务 - 类似一顿小程序",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.0"
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "env": {
+    // "ANTHROPIC_AUTH_TOKEN": "sk-CTGwmQbbyerEabbKbODSG9YRnmlrOjB8U3ZrEWx6aRTYO8K2",
+    // "ANTHROPIC_BASE_URL": "https://anyrouter.top"
+        "ANTHROPIC_AUTH_TOKEN": "sk-JtTstGrcYE9XhNf6h1gTYaDWOEfHj0kFaH7S0TNhR7Z11OEc",
+    "ANTHROPIC_BASE_URL": "https://api-hk.jonwinters.pw"
+  }
+}

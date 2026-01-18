@@ -1,0 +1,49 @@
+我有以下10个美食探店视频需要分析，请帮我提取每个视频的餐厅信息：
+
+1. [BV1WC4y1y7XB] 真想拿这配方去开店！酸辣过瘾～搭配可乐年糕鸡翅
+   博主: 长得像美食博主的女人
+   链接: https://www.bilibili.com/video/BV1WC4y1y7XB
+
+2. [BV1BH4y1y7MB] 减脂期也可以吃的小甜品！比蛋糕还好吃～
+   博主: 长得像美食博主的女人
+   链接: https://www.bilibili.com/video/BV1BH4y1y7MB
+
+3. [BV1GN4y127CC] 真的没想到红薯与紫薯的搭配做的千层酥！真的巨好吃～
+   博主: 长得像美食博主的女人
+   链接: https://www.bilibili.com/video/BV1GN4y127CC
+
+4. [BV1hj41177jc] 一碗不够吃的茄子鸡腿饭！好吃到汤汁都不剩～
+   博主: 长得像美食博主的女人
+   链接: https://www.bilibili.com/video/BV1hj41177jc
+
+5. [BV1su4y1j7ua] 鸡爪的又一种神仙吃法！搭配江西“省饭”水蒸蛋拌饭！
+   博主: 长得像美食博主的女人
+   链接: https://www.bilibili.com/video/BV1su4y1j7ua
+
+
+... 还有 5 个视频
+
+
+对于每个视频，请提取：
+- 餐厅名称
+- 位置（城市、地址）
+- 人均价格
+- 菜系类型
+- 特色菜品
+- 简要总结
+
+请按照以下JSON格式返回：
+[
+  {
+    "bvid": "视频BV号",
+    "restaurant": {
+      "name": "餐厅名称",
+      "city": "城市",
+      "address": "地址",
+      "pricePerPerson": 价格,
+      "cuisine": "菜系",
+      "highlights": ["特色1", "特色2"],
+      "summary": "总结"
+    }
+  }
+]

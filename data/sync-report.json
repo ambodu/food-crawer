@@ -1,0 +1,18 @@
+{
+  "syncTime": "2026-01-18T10:42:52.461Z",
+  "stats": {
+    "total": 27,
+    "success": 27,
+    "failed": 0,
+    "newVideos": 281,
+    "totalVideos": 788,
+    "startTime": 1768732056372
+  },
+  "videoStats": {
+    "bloggerCount": 27,
+    "videoCount": 1477,
+    "unparsedVideoCount": 1477,
+    "parsedVideoCount": 0,
+    "restaurantCount": 0
+  }
+}

@@ -1,0 +1,10 @@
+🚀 美食探店API服务已启动: http://localhost:3000
+
+可用接口:
+  GET /api/posts          - 获取帖子列表
+  GET /api/posts/:id      - 获取帖子详情
+  GET /api/bloggers       - 获取UP主列表
+  GET /api/bloggers/:id   - 获取UP主详情
+  GET /api/filters        - 获取筛选选项
+  GET /api/health         - 健康检查
+  

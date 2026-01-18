@@ -1,0 +1,24 @@
+{
+  "generatedAt": "2026-01-18T10:01:58.732Z",
+  "summary": {
+    "totalBloggers": 1,
+    "totalVideos": 10,
+    "avgVideosPerBlogger": 10,
+    "totalFans": 1808493
+  },
+  "bloggers": [
+    {
+      "name": "长得像美食博主的女人",
+      "uid": "472129071",
+      "fans": 1808493,
+      "videos": 750,
+      "keyword": "美食博主"
+    }
+  ],
+  "topBloggers": [
+    {
+      "name": "长得像美食博主的女人",
+      "fans": "1,808,493"
+    }
+  ]
+}
