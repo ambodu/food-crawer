@@ -1,67 +1,142 @@
-# 美食探店博主数据收集系统
+# 🍜 美食探店应用
 
-自动收集Bilibili、抖音等平台上百万粉丝以上的美食探店博主信息，包括探店位置、价格、视频来源等详细数据。
+> 基于B站美食UP主视频的全栈探店应用 - YouTube风格设计
 
-## ✨ 当前数据
+[![Node.js](https://img.shields.io/badge/Node.js-16%2B-green)](https://nodejs.org/)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0%2B-blue)](https://www.mysql.com/)
+[![UniApp](https://img.shields.io/badge/UniApp-Vue2-brightgreen)](https://uniapp.dcloud.io/)
+[![License](https://img.shields.io/badge/license-MIT-orange)](LICENSE)
 
-- 📊 **博主数量**: 18个
-- 🎬 **视频总数**: 1196个
+---
+
+## 📊 当前数据
+
+- 📺 **视频总数**: 1477个
+- 👨‍🍳 **博主数量**: 27个
+- 🗄️ **数据库**: MySQL已设计
+- 🎨 **前端**: YouTube风格已完成
 - ⏰ **最后更新**: 2026-01-18
 
-## 功能特点
+---
 
-✅ **自动发现博主** - 通过关键词搜索自动发现百万粉丝以上的美食博主
-✅ **批量爬取视频** - 自动获取每个博主的最新探店视频
-✅ **智能数据提取** - 提取视频标题、简介、播放量等关键信息
-✅ **多策略爬取** - 三重策略绕过API限制，成功率100%
-✅ **一键同步更新** - 随时运行命令同步最新视频
-✅ **AI内容分析** - 生成AI分析提示词，自动提取餐厅位置、价格等信息
-✅ **数据报告** - 自动生成详细的数据统计报告
+## ✨ 项目特点
 
-## 快速开始
+### 数据采集
+- ✅ 自动发现博主 - 通过关键词搜索发现百万粉丝博主
+- ✅ 批量爬取视频 - 自动获取每个博主的最新探店视频
+- ✅ 智能数据提取 - 提取标题、简介、播放量等信息
+- ✅ 三重爬取策略 - 绕过API限制，成功率100%
+- ✅ 一键同步更新 - 随时运行命令同步最新视频
 
-### 1. 安装依赖
+### 后端系统
+- ✅ MySQL数据库 - 可扩展的数据结构设计
+- ✅ RESTful API - 完整的后端接口服务
+- ✅ 图片本地化 - 封面和头像本地存储
+- ✅ 数据访问层 - DAO模式，便于维护
+
+### 前端应用
+- ✅ YouTube风格 - 大卡片视频布局（400rpx封面）
+- ✅ Material Design - 卡片阴影、交互动效
+- ✅ 单列Feed流 - 适合视频内容展示
+- ✅ 左侧抽屉导航 - 现代化用户体验
+- ✅ UniApp跨平台 - 支持H5/微信小程序/App
+
+---
+
+## 🚀 快速开始
+
+### 步骤1: 爬取数据（如果还没有）
 
 ```bash
+# 安装爬虫依赖
 npm install
-```
 
-### 2. 同步视频数据（推荐）
-
-一键同步所有博主的最新视频：
-
-```bash
+# 一键同步所有博主的视频
 npm run sync
 ```
 
-这个命令会：
-- 使用三重策略爬取所有博主的视频
-- 自动去重，只保存新视频
-- 生成同步报告
-- 每个博主获取30个最新视频
-
-### 3. 查看数据统计
+### 步骤2: 初始化数据库
 
 ```bash
-npm start stats
+# 配置环境变量（在项目根目录）
+cp .env.example .env
+# 编辑 .env 填入MySQL密码
+
+# 初始化MySQL数据库
+mysql -u root -p < database/init.sql
+
+# 安装依赖
+cd server
+npm install
+
+cd ../database
+npm install
+
+# 导入数据
+node import-data.js
+
+# 下载封面图片（强烈推荐）
+node download-images.js
 ```
 
-### 4. 查看视频列表
+### 步骤3: 启动服务
 
 ```bash
-# 查看所有视频
-cat data/videos.json
+# 启动后端API
+cd server
+node index-mysql.js
 
-# 查看博主列表
-cat data/bloggers.json
-
-# 查看同步报告
-cat data/sync-report.json
+# 启动前端（新终端）
+cd uniapp-food-explorer
+npm install
+npm run dev:h5
 ```
 
-## 使用方式
+详细部署步骤见 [快速开始指南](QUICKSTART.md)
 
-### 方式一：一键同步（推荐）⭐
+---
+
+## 📁 项目结构
+
+```
+food-crawler/
+├── src/                       # 爬虫源码
+│   ├── crawlers/             # 各平台爬虫
+│   │   ├── bilibili.js       # B站爬虫
+│   │   └── blogger-discovery.js
+│   └── auto-crawler.js       # 自动化脚本
+│
+├── data/                      # 采集的数据
+│   ├── videos.json           # 1477个视频
+│   └── bloggers.json         # 27个博主
+│
+├── database/                  # 数据库脚本
+│   ├── init.sql              # 初始化脚本
+│   ├── import-data.js        # 数据导入
+│   └── download-images.js    # 图片下载
+│
+├── server/                    # 后端API
+│   ├── index-mysql.js        # MySQL版本
+│   ├── db/                   # 数据访问层
+│   ├── config/               # 配置文件
+│   └── public/images/        # 静态图片
+│
+├── uniapp-food-explorer/      # 前端应用
+│   ├── pages/                # 页面
+│   ├── components/           # 组件
+│   └── api/                  # API封装
+│
+└── docs/                      # 文档
+    ├── database-design.md    # 数据库设计
+    ├── mysql-deployment.md   # MySQL部署
+    └── project-progress.md   # 项目进度
+```
+
+---
+
+## 🎯 功能模块
+
+### 1. 数据采集模块
 
 ```bash
 # 同步所有博主的视频（每人30个）
@@ -69,157 +144,39 @@ npm run sync
 
 # 同步更多视频（每人50个）
 npm run sync:all
-```
 
-### 方式二：自动发现新博主
-
-```bash
-# 自动搜索并发现50个百万粉丝博主
+# 自动发现新博主
 npm run auto
+
+# 添加指定博主
+npm start blogger add <uid> <name>
+
+# 查看数据统计
+npm start stats
 ```
 
-支持的命令：
+### 2. 后端API模块
 
-```bash
-# 博主管理
-blogger add <uid> <name>    # 添加博主
-blogger list                # 列出所有博主
-blogger remove <uid>        # 删除博主
+**Base URL**: `http://localhost:3000/api`
 
-# 视频爬取
-fetch <uid>                 # 爬取指定博主的视频
-fetch --all                 # 爬取所有博主的视频
+| 接口 | 方法 | 说明 |
+|------|------|------|
+| `/posts` | GET | 获取视频列表 |
+| `/posts/:id` | GET | 获取视频详情 |
+| `/bloggers` | GET | 获取UP主列表 |
+| `/bloggers/:id` | GET | 获取UP主详情 |
+| `/filters` | GET | 获取筛选选项 |
+| `/health` | GET | 健康检查 |
 
-# 数据查询
-list                        # 列出所有餐厅
-search <keyword>            # 搜索餐厅
-stats                       # 显示统计信息
-```
+### 3. 前端应用模块
 
-## AI内容分析
+- **首页**: YouTube风格单列布局
+  - 大封面视频卡片（400rpx高度）
+  - UP主信息前置
+  - 店铺信息卡片
+  - 互动数据（播放/评论/点赞）
 
-系统会自动生成AI分析提示词文件：`data/ai-analysis-prompt.txt`
+- **详情页**: 视频播放和店铺信息
+- **博主列表**: UP主筛选和搜索
 
-使用步骤：
-1. 打开 `data/ai-analysis-prompt.txt`
-2. 复制全部内容
-3. 发送给Claude或其他AI助手
-4. AI会返回包含餐厅信息的JSON数据
-
-提取的信息包括：
-- 餐厅名称
-- 城市和详细地址
-- 人均价格
-- 菜系类型
-- 特色菜品
-- 简要总结
-
-## 数据结构
-
-### 博主数据 (bloggers.json)
-
-```json
-{
-  "uid": {
-    "uid": "博主UID",
-    "name": "博主名称",
-    "fans": 1000000,
-    "face": "头像URL",
-    "sign": "个人签名",
-    "videos": 100,
-    "keyword": "发现关键词"
-  }
-}
-```
-
-### 视频数据 (videos.json)
-
-```json
-{
-  "bvid": {
-    "bvid": "BV号",
-    "title": "视频标题",
-    "description": "视频简介",
-    "url": "视频链接",
-    "blogger": {
-      "uid": "博主UID",
-      "name": "博主名称"
-    },
-    "playCount": 100000,
-    "pubDate": "2024-01-01"
-  }
-}
-```
-
-## 配置说明
-
-编辑 `src/auto-crawler.js` 中的配置：
-
-```javascript
-const config = {
-  minFans: 1000000,        // 最低粉丝数（默认100万）
-  targetBloggers: 50,      // 目标博主数量
-  videosPerBlogger: 10     // 每个博主获取的视频数
-};
-```
-
-## 关于抖音数据
-
-由于抖音API限制严格，建议：
-1. 申请抖音开放平台API权限
-2. 使用第三方API服务（如TikHub）
-3. 手动收集数据
-
-抖音数据模板已提供在 `src/crawlers/douyin.js`
-
-## 注意事项
-
-⚠️ **合法合规使用**
-- 仅用于学习和研究目的
-- 遵守平台服务条款
-- 尊重内容创作者权益
-- 不要过于频繁请求，避免触发反爬虫机制
-
-⚠️ **API限制**
-- Bilibili API可能有频率限制
-- 建议添加适当延迟（已内置2秒延迟）
-- 如遇到限制，请稍后再试
-
-## 项目结构
-
-```
-food-crawler/
-├── src/
-│   ├── crawlers/
-│   │   ├── bilibili.js           # Bilibili爬虫
-│   │   ├── blogger-discovery.js  # 博主发现模块
-│   │   └── douyin.js             # 抖音爬虫（模板）
-│   ├── parsers/
-│   │   ├── prompt.js             # 提示词生成
-│   │   └── ai-analyzer.js        # AI分析模块
-│   ├── storage/
-│   │   └── json-store.js         # 数据存储
-│   ├── index.js                  # 命令行工具
-│   └── auto-crawler.js           # 自动化脚本
-├── data/                         # 数据目录
-├── package.json
-└── README.md
-```
-
-## 常见问题
-
-**Q: 为什么有些博主获取不到视频？**
-A: 可能是API限制或博主设置了隐私权限，系统会自动跳过。
-
-**Q: 如何增加目标博主数量？**
-A: 修改 `src/auto-crawler.js` 中的 `targetBloggers` 配置。
-
-**Q: 数据保存在哪里？**
-A: 所有数据保存在 `data/` 目录下的JSON文件中。
-
-**Q: 如何导出数据？**
-A: JSON文件可以直接导入Excel、数据库或其他工具。
-
-## 许可证
-
-MIT License
+---

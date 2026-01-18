@@ -12,6 +12,9 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
+// 从项目根目录加载 .env 文件
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+
 // 数据库配置
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',

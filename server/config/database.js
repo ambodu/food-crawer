@@ -2,7 +2,10 @@
  * 数据库配置
  */
 
-require('dotenv').config();
+const path = require('path');
+
+// 从项目根目录加载 .env 文件
+require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 
 module.exports = {
   // MySQL配置

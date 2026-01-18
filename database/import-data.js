@@ -10,6 +10,9 @@ const mysql = require('mysql2/promise');
 const fs = require('fs');
 const path = require('path');
 
+// 从项目根目录加载 .env 文件
+require('dotenv').config({ path: path.join(__dirname, '../.env') });
+
 // 数据库配置
 const dbConfig = {
   host: process.env.DB_HOST || 'localhost',
@@ -20,8 +23,8 @@ const dbConfig = {
 };
 
 // 数据文件路径
-const VIDEOS_FILE = path.join(__dirname, '../../data/videos.json');
-const BLOGGERS_FILE = path.join(__dirname, '../../data/bloggers.json');
+const VIDEOS_FILE = path.join(__dirname, '../data/videos.json');
+const BLOGGERS_FILE = path.join(__dirname, '../data/bloggers.json');
 
 let connection;
 
@@ -73,6 +76,7 @@ async function importBloggers(bloggersData) {
 
   const bloggers = Object.values(bloggersData);
   let imported = 0;
+  let updated = 0;
   let skipped = 0;
 
   for (const blogger of bloggers) {
@@ -86,17 +90,27 @@ async function importBloggers(bloggersData) {
           updated_at = CURRENT_TIMESTAMP
       `;
 
-      const avatarUrl = `https://i2.hdslb.com/face/${blogger.uid}.jpg`;
+      const avatarUrl = `https://i2.hdslb.com/bfs/face/${blogger.uid}.jpg`;
 
-      await connection.execute(sql, [
+      // 将 ISO 日期字符串转换为 Date 对象
+      const createdAt = blogger.addedAt ? new Date(blogger.addedAt) : new Date();
+
+      const [result] = await connection.execute(sql, [
         blogger.uid,
         blogger.name,
         avatarUrl,
-        blogger.addedAt || new Date()
+        createdAt
       ]);
 
-      imported++;
-      process.stdout.write(`\r导入进度: ${imported}/${bloggers.length}`);
+      if (result.affectedRows > 0) {
+        if (result.insertId > 0) {
+          imported++;
+        } else {
+          updated++;
+        }
+      }
+
+      process.stdout.write(`\r导入进度: ${imported + updated}/${bloggers.length} (新增: ${imported}, 更新: ${updated})`);
 
     } catch (error) {
       console.error(`\n✗ 导入博主失败 (${blogger.uid}):`, error.message);
@@ -104,7 +118,7 @@ async function importBloggers(bloggersData) {
     }
   }
 
-  console.log(`\n✓ 博主数据导入完成: ${imported} 成功, ${skipped} 跳过\n`);
+  console.log(`\n✓ 博主数据导入完成: ${imported} 新增, ${updated} 更新, ${skipped} 失败\n`);
 }
 
 /**
@@ -117,6 +131,7 @@ async function importVideos(videosData) {
 
   const videos = Object.values(videosData);
   let imported = 0;
+  let updated = 0;
   let skipped = 0;
 
   for (const video of videos) {
@@ -128,7 +143,6 @@ async function importVideos(videosData) {
       );
 
       if (bloggerRows.length === 0) {
-        console.log(`\n✗ 未找到博主 (UID: ${video.blogger.uid})，跳过视频 ${video.bvid}`);
         skipped++;
         continue;
       }
@@ -152,7 +166,7 @@ async function importVideos(videosData) {
           updated_at = CURRENT_TIMESTAMP
       `;
 
-      await connection.execute(sql, [
+      const [result] = await connection.execute(sql, [
         video.bvid,
         video.aid || null,
         bloggerId,
@@ -161,15 +175,22 @@ async function importVideos(videosData) {
         video.pic,
         video.url,
         video.duration || null,
-        video.pubDate || null,
+        video.pubDate ? new Date(video.pubDate) : null,
         video.playCount || 0,
         video.commentCount || 0,
-        video.updatedAt || new Date()
+        video.updatedAt ? new Date(video.updatedAt) : new Date()
       ]);
 
-      imported++;
-      if (imported % 100 === 0) {
-        process.stdout.write(`\r导入进度: ${imported}/${videos.length}`);
+      if (result.affectedRows > 0) {
+        if (result.insertId > 0) {
+          imported++;
+        } else {
+          updated++;
+        }
+      }
+
+      if ((imported + updated) % 100 === 0 || (imported + updated) === videos.length) {
+        process.stdout.write(`\r导入进度: ${imported + updated}/${videos.length} (新增: ${imported}, 更新: ${updated}, 跳过: ${skipped})`);
       }
 
     } catch (error) {
@@ -178,7 +199,7 @@ async function importVideos(videosData) {
     }
   }
 
-  console.log(`\n✓ 视频数据导入完成: ${imported} 成功, ${skipped} 跳过\n`);
+  console.log(`\n✓ 视频数据导入完成: ${imported} 新增, ${updated} 更新, ${skipped} 跳过\n`);
 }
 
 /**

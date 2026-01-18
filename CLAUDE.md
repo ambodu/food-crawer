@@ -23,6 +23,8 @@
 
 ```
 food-crawler/
+├── .env.example               # 环境变量模板（根目录统一配置）
+│
 ├── server/                     # 后端API服务
 │   ├── index.js               # JSON文件版本(旧)
 │   ├── index-mysql.js         # MySQL版本(新)
@@ -41,7 +43,6 @@ food-crawler/
 │   │   └── mock-data.js       # Mock数据(定义结构)
 │   ├── scripts/
 │   │   └── sync-crawler-data.js  # 数据转换脚本
-│   ├── .env.example           # 环境变量模板
 │   └── package.json
 │
 ├── database/                   # 数据库相关
@@ -90,25 +91,27 @@ food-crawler/
 
 #### MySQL版本（推荐）
 ```bash
+# 1. 配置环境变量（在项目根目录）
+cp .env.example .env
+# 编辑 .env 文件，填入数据库配置
+
+# 2. 安装依赖
 cd server
 npm install
 npm install mysql2 dotenv  # 安装MySQL依赖
 
-# 配置环境变量
-cp .env.example .env
-# 编辑.env文件，填入数据库配置
-
-# 初始化数据库
+# 3. 初始化数据库
 mysql -u root -p < ../database/init.sql
 
-# 导入数据
+# 4. 导入数据
 cd ../database
+npm install  # 安装dotenv依赖
 node import-data.js
 
-# 下载封面图片（可选）
+# 5. 下载封面图片（可选）
 node download-images.js
 
-# 启动服务
+# 6. 启动服务
 cd ../server
 node index-mysql.js
 ```
@@ -122,7 +125,7 @@ npm start          # 启动服务 (localhost:3000)
 
 ### 数据库配置
 
-创建 `.env` 文件：
+在项目根目录创建 `.env` 文件（从 `.env.example` 复制）：
 ```env
 DB_HOST=localhost
 DB_PORT=3306
@@ -130,7 +133,10 @@ DB_USER=root
 DB_PASSWORD=你的密码
 DB_NAME=food_explorer
 PORT=3000
+NODE_ENV=development
 ```
+
+**注意**：所有后端服务和数据库脚本都会自动从根目录读取 `.env` 文件。
 
 详细配置步骤见 `docs/mysql-deployment.md`
 
@@ -160,15 +166,28 @@ PORT=3000
 - UniApp (Vue 2)
 - 支持微信小程序/H5/App
 
+### 设计风格
+- **YouTube风格**: 大封面视频卡片（400rpx高度）
+- **Material Design**: 卡片阴影、交互动效
+- **单列布局**: max-width 1200rpx居中显示
+- **左侧抽屉导航**: 替代底部Tab栏
+
 ### 页面结构
 
 ```
 首页 (pages/index)
-├── 顶部位置栏
-├── UP主头像滚动筛选
-├── 筛选标签栏 (最新/附近/美食/筛选)
-├── 帖子瀑布流列表
-└── 底部导航
+├── 顶部导航栏 (固定)
+│   ├── Logo
+│   ├── 搜索框
+│   └── 用户头像
+├── 筛选Chips栏 (最新/热门/附近/分类)
+├── 视频卡片列表 (单列)
+│   ├── 封面图 (16:9比例)
+│   ├── UP主头像+名称
+│   ├── 视频标题 (2行)
+│   ├── 店铺信息卡片
+│   └── 互动数据 (播放/评论/点赞)
+└── 左侧抽屉导航
 
 帖子详情 (pages/posts/detail)
 ├── UP主信息
@@ -181,7 +200,7 @@ UP主列表 (pages/bloggers/list)
 ├── 搜索框
 ├── UP主卡片列表
 │   ├── 头像/名称
-│   ├── 粉丝数/倒闭率
+│   ├── 粉丝数/视频数
 │   └── 探店足迹城市
 └── 屏蔽/置顶操作
 ```
@@ -198,52 +217,48 @@ npm run dev:h5         # H5
 
 ## 数据模型
 
-### 1. UP主 (Blogger)
-```javascript
-{
-  id: "string",           // 唯一ID
-  name: "string",         // 名称
-  avatar: "string",       // 头像URL
-  bilibili_uid: "string", // B站UID
-  bilibili_fans: number,  // 粉丝数
-  closure_rate: number,   // 探店倒闭率(%)
-  cities: ["string"]      // 探店足迹城市
-}
+### MySQL数据库表
+
+详细的数据库设计见 `docs/database-design.md`
+
+#### 核心表
+
+1. **bloggers** - 博主表
+   - id, uid, name, avatar_url, avatar_local
+   - fans_count, video_count
+   - is_blocked, is_pinned
+
+2. **videos** - 视频表
+   - id, bvid, aid, blogger_id, shop_id
+   - title, description, cover_url, cover_local
+   - duration, publish_date
+   - play_count, comment_count, like_count
+
+3. **shops** - 店铺表
+   - id, name, logo_url, logo_local
+   - category_id, city_id
+   - address, latitude, longitude
+   - price_per_person, phone, rating
+
+4. **categories** - 分类表
+   - 火锅、自助餐、烧烤、海鲜、日料等
+
+5. **cities** - 城市表
+   - 探店城市列表
+
+6. **tags** - 标签表
+   - 用于精细化分类
+
+### 图片存储
+
+封面图片和头像存储在本地：
+```
+server/public/images/
+├── covers/2026/01/BV1xxx.jpg    # 视频封面
+└── avatars/123456.jpg            # UP主头像
 ```
 
-### 2. 店铺 (Shop)
-```javascript
-{
-  id: "string",
-  name: "string",           // 店铺名称
-  logo: "string",           // logo URL
-  category: "string",       // 分类(火锅/自助餐)
-  price_per_person: number, // 人均价格
-  city: "string",
-  address: "string",
-  latitude: number,
-  longitude: number,
-  phone: "string",
-  dianping_url: "string"    // 大众点评链接
-}
-```
-
-### 3. 帖子 (Post)
-```javascript
-{
-  id: "string",
-  blogger_id: "string",    // 关联UP主
-  shop_id: "string",       // 关联店铺
-  title: "string",         // 标题
-  cover_image: "string",   // 封面图
-  bv_id: "string",         // B站BV号
-  video_url: "string",
-  publish_date: "string",
-  likes: number,
-  views: number,
-  shares: number
-}
-```
+访问路径: `http://localhost:3000/images/covers/2026/01/BV1xxx.jpg`
 
 ---
 
@@ -338,14 +353,34 @@ npm run build:mp-weixin
 
 ## 注意事项
 
-1. **API地址配置**
+1. **环境变量配置**
+   - 所有配置项统一在项目根目录的 `.env` 文件中管理
+   - 复制 `.env.example` 为 `.env` 并填入实际配置
+   - 后端服务和所有数据库脚本会自动读取根目录的 `.env`
+
+2. **数据库配置**
+   - 首次使用需要初始化MySQL数据库
+   - 在根目录配置 `.env` 文件中的数据库连接信息
+   - 详见 `docs/mysql-deployment.md`
+
+3. **图片资源**
+   - 运行 `database/download-images.js` 下载封面到本地
+   - 确保 `server/public/images/` 目录可访问
+   - 封面图片会按年月分组存储
+
+4. **API地址配置**
    - 开发环境: `uniapp-food-explorer/api/index.js` 中 `BASE_URL`
    - 生产环境需修改为实际API地址
 
-2. **图片资源**
-   - Mock数据中的图片URL需要替换为真实URL
-   - 建议使用CDN存储图片
-
-3. **跨域问题**
+5. **跨域问题**
    - 后端已配置CORS
    - 小程序需要在后台配置request合法域名
+
+---
+
+## 相关文档
+
+- `docs/database-design.md` - MySQL数据库设计文档
+- `docs/mysql-deployment.md` - MySQL部署指南
+- `docs/project-progress.md` - 项目进度跟踪
+- `IMPLEMENTATION_SUMMARY.md` - 前端重构实施总结
